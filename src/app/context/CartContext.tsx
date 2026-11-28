@@ -22,9 +22,6 @@ export function CartProvider({ initialCartItems, children }: { initialCartItems:
             return updated;
         });
     };
-
-    console.log(cartItems)
-
     return (
         <CartContext.Provider  value={{ cartItems,  updateQuantity }}>
             {children}

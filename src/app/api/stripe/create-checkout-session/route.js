@@ -20,9 +20,18 @@ export async function POST(req) {
         }
 
 
+        const formattedProducts = products.map((item) => {
+            const product = item.product ?? item;
 
+            return {
+                ...product,
+                quantity: Number(item.quantity) || 1,
+            };
+        });
+
+        
         // Convert cart products into Stripe line items
-        const lineItems = products.map((product) => {
+        const lineItems = formattedProducts.map((product) => {
             const name = product.product_name;
             const image = `${process.env.NEXT_PUBLIC_CLOUDINARY_URL}${product.images}`;
             const price = product.product_price;
@@ -49,7 +58,6 @@ export async function POST(req) {
             };
         });
 
-    
 
         const order = await Order.create({
             user: usersession.user.id,
@@ -71,7 +79,7 @@ export async function POST(req) {
                 userAgent:await getUserAgent() || "Unknown",
             },
             success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/thanks/${order._id}`,
-            cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/cart`,
+            cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/profile/wishlists`,
         });
         
         order.stripeSessionId = session.id;
