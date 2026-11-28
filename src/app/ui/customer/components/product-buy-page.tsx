@@ -2,39 +2,13 @@
 
 import {  CustomerBuyPageData, Products_schema } from "@/app/lib/definitions";
 import Icon from "@/app/ui/common/svg-tiles";
-import { AddAdressButtonWrapper } from "@/app/ui/common/ui-elements";
+import { AddAdressButtonWrapper, ProceedToCheckoutButton } from "@/app/ui/common/ui-elements";
 import { useState } from "react";
     
 export  function ProductBuyPage({ customerData, cart }: { customerData: CustomerBuyPageData[] | null; cart: Products_schema }) {
     const result = customerData?.flat() ?? [];
     const cartData = cart ? [cart] : [];
     const [selectedAddressId, setSelectedAddressId] = useState(result.length > 0 ? result[0]._id : "");
-
-    const handleSubmit = async () => {
-        try {
-            const response = await fetch("/api/stripe/create-checkout-session", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    products: cartData,
-                }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Checkout failed");
-            }
-
-            if (data.url) {
-                window.location.href = data.url;
-            }
-        } catch (error) {
-            console.error("Checkout error:", error);
-        }
-    };
 
     return (
         <>
@@ -105,12 +79,7 @@ export  function ProductBuyPage({ customerData, cart }: { customerData: Customer
                 </div>
 
                 {/* PAYMENT (OUTSIDE FORM) */}
-                <div className="rounded-[2.5rem] bg-white shadow-sm p-6 flex justify-end mt-14">
-                    <button   type="button" onClick={() => handleSubmit()} form="checkoutForm" className="PrimaryBtn px-4 py-2 ">
-                       {<> Pay Now <Icon name="Arrowright" /></> }
-                    </button> 
-                </div>
-
+                <ProceedToCheckoutButton from_page="single-product-buy-page" cartData={cartData} />
             </div>
         </>
     );

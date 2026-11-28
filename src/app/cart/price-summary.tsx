@@ -16,9 +16,9 @@ export default function PriceSummary({userId,from_page}: {userId: string | undef
         return total + price * quantity;
     }, 0);
 
-    const vat = totalPrice * 0.2;
+   // const vat = totalPrice * 0.2;
 
-    const grandTotal = totalPrice + vat;
+    const grandTotal = totalPrice;//+vat
 
     return (
         <>
@@ -46,7 +46,7 @@ export default function PriceSummary({userId,from_page}: {userId: string | undef
 
                             <span className="font-bold">
                                 {process.env.NEXT_PUBLIC_PLATFORM_CURRENCY_SYMBOL}
-                                {vat.toFixed(2)}
+                                {0}
                             </span>
                         </div>
 
@@ -61,7 +61,7 @@ export default function PriceSummary({userId,from_page}: {userId: string | undef
                             </span>
                         </div>
 
-                        <ProceedToCheckoutButton userid={userId} from_page="wishlist" />
+                        <ProceedToCheckoutButton userid={userId} from_page="wishlist" cartData={items}/>
                     </div>
                 </div>
             )}
