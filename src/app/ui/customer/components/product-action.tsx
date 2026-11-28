@@ -44,10 +44,15 @@ export default function ProductActions({ id, price, isWishlisted, currentQuantit
                     </div>
 
                     {/* Price Row */}
-                    <div className="flex items-center  gap-4">
+                    {/* <div className="flex items-center  gap-4">
                         <span className="">Price:</span>
 
                         <span className="font-bold text-base">{`${process.env.NEXT_PUBLIC_PLATFORM_CURRENCY_SYMBOL}${(price * quantity).toFixed(2)}`}</span>
+                    </div> */}
+                    
+                    <div className="wrap-btns pt-4 mt-3 flex flex-col sm:flex-row gap-3 sm:gap-4">
+                        <AddToCartButton id={id} isWishlisted={isWishlisted} quantity={quantity} />
+                        <BuyNowButton id={id} quantity={quantity} />
                     </div>
                 </div>
             </>
