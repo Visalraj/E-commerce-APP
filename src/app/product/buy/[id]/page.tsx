@@ -61,7 +61,7 @@ async function ProductDetails({id, quantity}: { id: string;  quantity: string })
                 {/* Right Column */}
                 <div className="w-1/4">
                     <div className="sticky top-6 bg-white rounded-3xl border border-gray-100 shadow-lg p-6">
-                        <h3 className="text-2xl font-bold mb-6">Order Summary</h3>
+                        <h3 className="text-2xl font-bold mb-6">Price Summary</h3>
 
                         {/* Product */}
                         <div className="flex items-center gap-4 pb-5 border-b border-gray-100">

@@ -302,7 +302,6 @@ export async function createCustomerMultipleAddress(formData: FormData) {
 export async function getUserWishlists(){
     const session = await auth();
     const user_id = session?.user?.id
-    console.log(user_id);
     try{
         if(await connectDB()){
             const userWishlists = await UserWishlist.aggregate([
@@ -362,11 +361,12 @@ export async function getUserWishlists(){
                 {
                     $unwind: "$productInfo",
                 },
+
                 {
                     $project: {
-                        _id: 1,
-                        userId: 1,
+                        _id: "$productInfo._id",
                         quantity: "$products.quantity",
+                        product_price: "$productInfo.product_price",
                         product: {
                             $mergeObjects: ["$productInfo", { images: "$productImages" }],
                         },

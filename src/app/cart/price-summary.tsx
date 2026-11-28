@@ -9,7 +9,7 @@ export default function PriceSummary({userId,from_page}: {userId: string | undef
 
     const items: CartData[] = cartItems;
 
-    const totalPrice = items.reduce((total, item) => {
+    const totalPrice = items.flat().reduce((total, item) => {
         const price = Number(item.product_price) || 0;
         const quantity = Number(item.quantity) || 1;
 
@@ -61,7 +61,7 @@ export default function PriceSummary({userId,from_page}: {userId: string | undef
                             </span>
                         </div>
 
-                        <ProceedToCheckoutButton userid={userId} from_page="cart" />
+                        <ProceedToCheckoutButton userid={userId} from_page="wishlist" />
                     </div>
                 </div>
             )}

@@ -131,8 +131,8 @@ export function AddAdressButtonWrapper(){
 
 export function QuantityInput({ price, onQuantityChange, currentQuantity, from, style, className}: {price: number; onQuantityChange: (quantity: number) => void; currentQuantity: number; from: "product" | "cart" | "wishlist"; style?: React.CSSProperties; className?: string;}) {
 
-    const handleChange = (value: string) => {
-        
+
+    const handleChange = (value: string) => {        
         const quantity = parseInt(value);
         const totalPrice = quantity * price;
         
@@ -182,11 +182,10 @@ export function ProceedToCheckoutButton({ userid, from_page }: { userid?: string
             <input type="hidden" name="from_page" value={from_page} />
             <input type="hidden" name="action" value="checkout" />
 
-            <button className="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-all duration-300 shadow-sm active:scale-95">
-                Proceed to Checkout
+            <button className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-all duration-300 shadow-sm active:scale-95">
+                Proceed to Checkout <Icon name="Arrowright" />
             </button>
         </form>
-       
     );
 }
 

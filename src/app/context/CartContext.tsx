@@ -14,6 +14,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ initialCartItems, children }: { initialCartItems: CartData[]; children: ReactNode }) {
     const [cartItems, setCartItems] = useState<CartData[]>(initialCartItems);
 
+
     const updateQuantity = (id: string, quantity: number) => {
 
         setCartItems((prev) => {
@@ -21,6 +22,8 @@ export function CartProvider({ initialCartItems, children }: { initialCartItems:
             return updated;
         });
     };
+
+    console.log(cartItems)
 
     return (
         <CartContext.Provider  value={{ cartItems,  updateQuantity }}>

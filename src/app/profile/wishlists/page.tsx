@@ -3,9 +3,13 @@ import { getUserWishlists } from "@/app/lib/actions-customer";
 import { trimCharacters } from "@/app/Helpers/function";
 import CartWrapper from "@/app/cart/CartWrapper";
 import ProductActions from "@/app/ui/customer/components/product-action";
-import { WishlistResponse } from "@/app/lib/definitions";
+import PriceSummary from "@/app/cart/price-summary";
+import { auth } from "@/app/auth";
+import { WishlistItem } from "@/app/lib/definitions";
 
 export default async function Page() {
+    const user = await auth();
+    const session = user?.user?.id;
     const wishlists = await getUserWishlists();
     const response = wishlists?.entities.flat() ?? [];
     const serializedResponse = JSON.parse(JSON.stringify(response));
@@ -15,10 +19,11 @@ export default async function Page() {
 
             <div className="flex gap-6 items-start">
                 {/* Wishlist - Left Column */}
-                <div className="w-3/5">
-                    {(serializedResponse && serializedResponse).map((item:WishlistResponse, i) => (
-                        <CartWrapper initialCartItems={[item]} key={item.product._id}>
-                            <div className="border rounded-lg p-4 mt-4 bg-white shadow-sm">
+
+                <CartWrapper initialCartItems={serializedResponse}>
+                    <div className="w-3/5">
+                        {(serializedResponse && serializedResponse).map((item: WishlistItem) => (
+                            <div className="border rounded-lg p-4 mt-4 bg-white shadow-sm" key={item.product._id}>
                                 <div className="flex gap-4 items-center">
                                     <Image
                                         src={`${process.env.NEXT_PUBLIC_CLOUDINARY_URL}${item.product.images}`}
@@ -47,36 +52,11 @@ export default async function Page() {
                                     </div>
                                 </div>
                             </div>
-                        </CartWrapper>
-                    ))}
-                </div>
-
-                {/* Order Summary - Right Column */}
-                <div className="w-1/4 sticky top-6 bg-white rounded-3xl border border-gray-100 shadow-lg p-6 mt-4">
-                    <h3 className="text-2xl font-bold mb-6">Order Summary</h3>
-
-                    <div className="mt-6 space-y-3">
-                        <div className="flex justify-between text-gray-600">
-                            <span>Subtotal</span>
-                            <span>{process.env.PLATFORM_CURRENCY_SYMBOL}</span>
-                        </div>
-
-                        <div className="flex justify-between text-gray-600">
-                            <span>Shipping</span>
-                            <span>Free</span>
-                        </div>
-
-                        <div className="flex justify-between text-gray-600">
-                            <span>Tax</span>
-                            <span>{process.env.PLATFORM_CURRENCY_SYMBOL}0.00</span>
-                        </div>
-
-                        <div className="border-t pt-4 flex justify-between">
-                            <span className="font-semibold text-lg">Total</span>
-                            <span className="font-bold text-2xl">{process.env.PLATFORM_CURRENCY_SYMBOL}</span>
-                        </div>
+                        ))}
                     </div>
-                </div>
+
+                    <PriceSummary from_page="wishlist_page" userId={session} />
+                </CartWrapper>
             </div>
         </>
     );

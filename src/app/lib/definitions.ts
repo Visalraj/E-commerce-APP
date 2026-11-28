@@ -74,8 +74,8 @@ export interface WishlistProduct {
 
 export interface WishlistItem {
     _id: string;
-    userId: string;
     quantity: number;
+    product_price: number;
     product: WishlistProduct;
 }
 
