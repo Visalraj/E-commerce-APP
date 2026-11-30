@@ -13,6 +13,7 @@ import UserWishlist from '@/models/user-wishlist';
 import { AuthState } from './definitions';
 import usersMultipleAddress from '@/models/user-multiple-address';
 import { revalidatePath } from "next/cache";
+import Transactions from '@/models/transactions';
 import { auth } from '../auth';
 
 export async function authenticate( prevState: AuthState | undefined, formData: FormData ): Promise<AuthState | undefined> {    
@@ -377,5 +378,72 @@ export async function getUserWishlists(){
         }
     } catch(err){
         console.log(err)
+    }
 }
+
+export async function getOrders(){
+     const session = await auth();
+    const user_id = session?.user?.id
+    try{
+        if(await connectDB()){
+           const transactions = await Transactions.aggregate([
+               {
+                   $match: {
+                       user: new mongoose.Types.ObjectId(user_id),
+                   },
+               },
+               {
+                   $lookup: {
+                       from: "orders",
+                       localField: "order",
+                       foreignField: "_id",
+                       as: "order",
+                   },
+               },
+               {
+                   $unwind: "$order",
+               },
+               {
+                   $unwind: "$order.items",
+               },
+               {
+                   $lookup: {
+                       from: "products",
+                       localField: "order.items.product",
+                       foreignField: "_id",
+                       as: "product",
+                   },
+               },
+               {
+                   $unwind: "$product",
+               },
+               {
+                   $lookup: {
+                       from: "product_images",
+                       localField: "product._id",
+                       foreignField: "product_id",
+                       as: "productImages",
+                   },
+               },
+               {
+                   $project: {
+                       _id: 0,
+                       productId: "$product._id",
+                       productImage: {
+                           $arrayElemAt: ["$productImages.images", 0],
+                       },
+                       productName: "$product.product_name",
+                       productDescription: "$product.product_desc",
+                       amountPaid: "$amount",
+                       orderStatus: "$order.orderStatus",
+                       quantity: "$order.items.quantity",
+                   },
+               },
+           ]);
+           return transactions;
+        }
+    }catch(err){
+        console.log(err)
+    }
+
 }

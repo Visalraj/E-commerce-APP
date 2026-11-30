@@ -39,4 +39,4 @@ const transactionSchema = new mongoose.Schema(
     }
 );
 
-export default mongoose.models.transactions || mongoose.model("transactions", transactionSchema);
+export default mongoose.models.Transactions || mongoose.model("Transactions", transactionSchema);

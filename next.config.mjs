@@ -12,6 +12,11 @@ const nextConfig = {
                 destination: "/profile/dashboard",
                 permanent: true,
             },
+            {
+                source: "/dashboard",
+                destination: "/profile/dashboard",
+                permanent: true,
+            },
         ];
     },
     images: {

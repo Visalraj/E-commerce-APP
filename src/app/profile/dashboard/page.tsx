@@ -22,13 +22,13 @@ export default async function Page() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                     <Card
-                        icon="Wishlist"
+                        icon="Wishlists"
                         title="Your Wishlists"
                         description="View and manage your favourite products."
                     />
 
                     <Card
-                        icon="Briefcase"
+                        icon="Orders"
                         title="Your Orders"
                         description="Track your orders and view your purchase history."
                     />
