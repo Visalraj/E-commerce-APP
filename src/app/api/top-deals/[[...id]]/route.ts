@@ -4,13 +4,13 @@ import Products from "@/models/products";
 import mongoose from "mongoose";
 import Users from "@/models/users";
 import { isLoggedIn } from "@/app/Helpers/function";
-export async function GET(  request: Request, context: { params: Promise<{ id?: string[] }> },) {
+export async function GET(request: Request, context: { params: Promise<{ id?: string[] }> }) {
     try {
         await connectDB();
         const { id } = await context.params;
         let productId = null;
         if (id?.length) {
-             productId = id[0];
+            productId = id[0];
         }
         let user_id = null;
 
@@ -323,16 +323,18 @@ export async function GET(  request: Request, context: { params: Promise<{ id?: 
 }
 
 export async function POST(request: Request) {
-    const body = await request.json();
-    const {type} = body;
-    let userId = null;
-    const loggedInUser = await isLoggedIn();
-    userId = loggedInUser?.id;
-   
-    if((type != '' || type != undefined) && type == 'user_address' && userId!=undefined){
-        try{
+    try {
+        const body = await request.json();
+        const { type } = body;
+
+        const loggedInUser = await isLoggedIn();
+        const userId = loggedInUser?.id;
+
+        if (type === "user_address" && userId) {
             await connectDB();
+
             const userObjectId = new mongoose.Types.ObjectId(userId);
+
             const userData = await Users.aggregate([
                 { $match: { _id: userObjectId } },
                 {
@@ -350,27 +352,20 @@ export async function POST(request: Request) {
                     },
                 },
             ]);
-            return NextResponse.json({ status: 200, data: userData[0]?.addresses });
-        } catch (error) {
-            console.error("Database Error:", error);
-            return NextResponse.json(
-                { status: 500, error: "Internal Server Error" },
-                { status: 500 },
-            );
-        }
-    }else if((type != '' || type != undefined) && type == 'user_cart'  && (userId!='' || userId !=undefined)){
-        try {
-            await connectDB();
-            const userObjectId = new mongoose.Types.ObjectId(userId);
-            const cartData = await Users.aggregate([
-                // 1. Find the user
-                {
-                    $match: {
-                        _id: userObjectId,
-                    },
-                },
 
-                // 2. Get user's wishlist
+            return NextResponse.json({
+                status: 200,
+                data: userData[0]?.addresses ?? [],
+            });
+        }
+
+        if (type === "user_cart" && userId) {
+            await connectDB();
+
+            const userObjectId = new mongoose.Types.ObjectId(userId);
+
+            const cartData = await Users.aggregate([
+                { $match: { _id: userObjectId } },
                 {
                     $lookup: {
                         from: "user_wishlists",
@@ -379,16 +374,12 @@ export async function POST(request: Request) {
                         as: "wishlists",
                     },
                 },
-
-                // 3. Get wishlist
                 {
                     $unwind: {
                         path: "$wishlists",
                         preserveNullAndEmptyArrays: true,
                     },
                 },
-
-                // 4. Get product details
                 {
                     $lookup: {
                         from: "products",
@@ -403,7 +394,9 @@ export async function POST(request: Request) {
                                             "$_id",
                                             {
                                                 $map: {
-                                                    input: "$$products",
+                                                    input: {
+                                                        $ifNull: ["$$products", []],
+                                                    },
                                                     as: "product",
                                                     in: "$$product.productId",
                                                 },
@@ -412,8 +405,6 @@ export async function POST(request: Request) {
                                     },
                                 },
                             },
-
-                            // 5. Get images
                             {
                                 $lookup: {
                                     from: "product_images",
@@ -422,14 +413,7 @@ export async function POST(request: Request) {
                                     as: "product_images",
                                 },
                             },
-
-                            {
-                                $sort: {
-                                    createdAt: 1,
-                                },
-                            },
-
-                            // 6. Add quantity to product
+                            { $sort: { createdAt: 1 } },
                             {
                                 $addFields: {
                                     quantity: {
@@ -439,7 +423,9 @@ export async function POST(request: Request) {
                                                     $arrayElemAt: [
                                                         {
                                                             $filter: {
-                                                                input: "$$products",
+                                                                input: {
+                                                                    $ifNull: ["$$products", []],
+                                                                },
                                                                 as: "product",
                                                                 cond: {
                                                                     $eq: ["$$product.productId", "$_id"],
@@ -459,8 +445,6 @@ export async function POST(request: Request) {
                         as: "products",
                     },
                 },
-
-                // 7. Return only required data
                 {
                     $project: {
                         _id: 0,
@@ -468,10 +452,21 @@ export async function POST(request: Request) {
                     },
                 },
             ]);
-            return NextResponse.json({ status: 200, data: cartData[0]?.products });
-        } catch (error) {
-            console.error("Database Error:", error);
-            return NextResponse.json({ status: 500, error: "Internal Server Error" }, { status: 500 });
-        }    
+
+            return NextResponse.json({
+                status: 200,
+                data: cartData[0]?.products ?? [],
+            });
+        }
+
+        // Default response when no condition matches
+        return NextResponse.json(
+            { status: 400, error: "Invalid request type or unauthenticated user" },
+            { status: 400 },
+        );
+    } catch (error) {
+        console.error("POST API Error:", error);
+
+        return NextResponse.json({ status: 500, error: "Internal Server Error" }, { status: 500 });
     }
 }

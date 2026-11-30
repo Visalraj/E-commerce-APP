@@ -22,7 +22,6 @@ async function getUser(
                 email: await encryptString(email),
                 password: await encryptString(password),
             });
-            console.log("User found:", User);
             return User;
         }
     } catch (error) {

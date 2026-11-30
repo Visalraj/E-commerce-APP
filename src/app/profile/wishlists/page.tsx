@@ -6,6 +6,7 @@ import ProductActions from "@/app/ui/customer/components/product-action";
 import PriceSummary from "@/app/cart/price-summary";
 import { auth } from "@/app/auth";
 import { WishlistItem } from "@/app/lib/definitions";
+import Link from "next/link";
 
 export default async function Page() {
     const user = await auth();
@@ -34,7 +35,9 @@ export default async function Page() {
                                     />
 
                                     <div className="flex-1">
-                                        <h5 className="text-lg font-semibold">{item.product.product_name}</h5>
+                                        <Link href={`/product/${item.product._id}`} className="w-fit">
+                                            <h5 className="text-lg font-semibold  w-fit">{item.product.product_name}</h5>
+                                        </Link>
 
                                         <p className="text-sm text-gray-500 mt-1">
                                             {trimCharacters(item.product.product_desc)}

@@ -62,7 +62,7 @@ export function AddToCartButton({ id, isWishlisted,quantity }: { id?: string; is
         <button  className="SecondaryBtn flex items-center sm:flex-1 flex-1 justify-center sm:justify-center gap-3 w-full min-h-[64px] px-6 py-4
             rounded-2xl text-white text-lg font-bold shadow-lg shadow-purple-500/20 border border-white/10   disabled:opacity-50"
             onClick={handleWishlistClick}  >
-            {!wishlisted ? <Icon name="Wishlist" /> : <Icon name="Filledheart" />}
+            {!wishlisted ? <Icon name="Wishlists" /> : <Icon name="Filledheart" />}
 
             {!wishlisted ? "Wishlist" : "Wishlisted"}
         </button>
@@ -241,7 +241,7 @@ export function AddToWishlist({ id, isWishlisted }: { id: string; isWishlisted:b
                 id={id}
                 onClick={handleWishListButton}
             >
-                {!wishlisted ? <Icon name="Wishlist" /> : <Icon name="Filledheart" />}
+                {!wishlisted ? <Icon name="Wishlists" /> : <Icon name="Filledheart" />}
             </button>
         </>
     );
