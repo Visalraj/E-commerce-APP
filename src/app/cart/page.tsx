@@ -99,7 +99,7 @@ async function CartDetails({ id }: { id: string | undefined }) {
                         ))}
                     </div>
 
-                    <PriceSummary userId={userId} />
+                    <PriceSummary  />
                 </div>
             </main>
         </CartWrapper>

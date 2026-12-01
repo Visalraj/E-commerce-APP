@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import Image from "next/image";
 import Skeleton from "@/app/ui/common/loading-skeleton";
-import { isLoggedIn } from "@/app/Helpers/function";
 import ProductActions from "@/app/ui/customer/components/product-action";
 import CartWrapper from "@/app/cart/CartWrapper";
 import PriceSummary from "@/app/cart/price-summary";
@@ -34,7 +33,6 @@ async function ProductDetails({ id }: { id: string }) {
         cache: "no-store",
     });
 
-    const user = await isLoggedIn();
     if (!res.ok) return ( <div className="p-20 text-center">Product not found</div>);
     const { data } = await res.json();
     if (!data) return <div className="p-20 text-center">No data found</div>;   
@@ -57,7 +55,7 @@ async function ProductDetails({ id }: { id: string }) {
                     </div>
                     <div className="flex-1">
                         <h1 className="text-4xl font-bold">{data.product_name}</h1>
-                        <PriceSummary userId={user?.id} from_page="product_page" />
+                        <PriceSummary from_page="product_page" />
                         <p className="text-gray-600 mt-4">{data.product_desc}</p>
                         <ProductActions
                             id={data._id}

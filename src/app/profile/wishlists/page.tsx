@@ -4,13 +4,10 @@ import { trimCharacters } from "@/app/Helpers/function";
 import CartWrapper from "@/app/cart/CartWrapper";
 import ProductActions from "@/app/ui/customer/components/product-action";
 import PriceSummary from "@/app/cart/price-summary";
-import { auth } from "@/app/auth";
 import { WishlistItem } from "@/app/lib/definitions";
 import Link from "next/link";
 
 export default async function Page() {
-    const user = await auth();
-    const session = user?.user?.id;
     const wishlists = await getUserWishlists();
     const response = wishlists?.entities.flat() ?? [];
     const serializedResponse = JSON.parse(JSON.stringify(response));
@@ -58,7 +55,7 @@ export default async function Page() {
                         ))}
                     </div>
 
-                    <PriceSummary from_page="wishlist_page" userId={session} />
+                    <PriceSummary from_page="wishlist_page"/>
                 </CartWrapper>
             </div>
         </>
