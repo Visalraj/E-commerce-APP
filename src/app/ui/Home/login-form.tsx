@@ -13,8 +13,7 @@ export default function Loginform() {
         <div className="flex  items-center justify-center px-6 py-24">
             <div className="w-full max-w-md rounded-2xl border  bg-white shadow-xl p-8">
                 <div className="text-center">
-                    <Image  src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500" width={100} height={100} className="mx-auto h-12" alt="Company logo"/>
-
+                    
                     <h2 className="mt-6 text-3xl font-bold text-gray-900">
                         Sign in to your account
                     </h2>
