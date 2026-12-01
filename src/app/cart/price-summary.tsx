@@ -24,7 +24,7 @@ export default function PriceSummary({userId,from_page}: {userId: string | undef
         <>
             {from_page === "product_page" ? (
                 <p className="text-2xl mt-4 font-semibold text-blue-600" data-price-display>
-                        ${totalPrice}
+                        {`${process.env.NEXT_PUBLIC_PLATFORM_CURRENCY_SYMBOL}${totalPrice.toFixed(2)}`}
                 </p>
                 
             ) : (

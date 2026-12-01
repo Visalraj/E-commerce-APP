@@ -50,8 +50,8 @@ export default async function TopDeals() {
                                         <p className="text-sm text-gray-500 line-clamp-2">{deal.product_desc}</p>
 
                                         <div className="flex items-center justify-between mt-auto pt-6">
-                                            <span className="text-3xl font-extrabold text-heading">
-                                                ${deal.product_price}
+                                            <span className="text-2xl font-extrabold text-heading">
+                                                {`${process.env.NEXT_PUBLIC_PLATFORM_CURRENCY_SYMBOL}${Number(deal.product_price).toFixed(2)}`}
                                             </span>
 
                                             <AddToWishlist id={deal._id} isWishlisted={deal.isInWishlist}/>

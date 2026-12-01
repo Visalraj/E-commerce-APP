@@ -38,7 +38,10 @@ export default function MyAccount() {
                     <Link href="/profile/dashboard">Dashboard</Link>
                 </Dropdown.Item>
                 <Dropdown.Item as="button">
-                    <Link href="/cart">Cart</Link>
+                    <Link href="/profile/wishlists">Wishlists</Link>
+                </Dropdown.Item>
+                <Dropdown.Item as="button">
+                    <Link href="/profile/orders">Orders</Link>
                 </Dropdown.Item>
                 <Dropdown.Item as="button" onClick={handleLogout} style={{ color: "red" }}>
                     Signout
