@@ -54,7 +54,7 @@ export default async function TopDeals() {
                                                 {`${process.env.NEXT_PUBLIC_PLATFORM_CURRENCY_SYMBOL}${Number(deal.product_price).toFixed(2)}`}
                                             </span>
 
-                                            <AddToWishlist id={deal._id} isWishlisted={deal.isInWishlist}/>
+                                            <AddToWishlist id={deal._id} isWishlisted={deal.isInWishlist??false}/>
                                         </div>
                                     </div>
                                 </div>

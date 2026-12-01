@@ -4,20 +4,16 @@ import Products from "@/models/products";
 import mongoose from "mongoose";
 import Users from "@/models/users";
 import { isLoggedIn } from "@/app/Helpers/function";
+
 export async function GET(request: Request, context: { params: Promise<{ id?: string[] }> }) {
     try {
         await connectDB();
-        const { id } = await context.params;
-        let productId = null;
-        if (id?.length) {
-            productId = id[0];
-        }
-        let user_id = null;
 
-        if (user_id == undefined) {
-            const loggedInUser = await isLoggedIn();
-            user_id = loggedInUser?.id;
-        }
+        const { id } = await context.params;
+        const productId = id?.[0] ?? null;
+
+        const loggedInUser = await isLoggedIn();
+        const user_id = loggedInUser?.id ?? null;
 
         if (productId) {
             if (!mongoose.Types.ObjectId.isValid(productId)) {
@@ -25,15 +21,12 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
             }
 
             const product = await Products.aggregate([
-                // 1. Find the product
                 {
                     $match: {
                         _id: new mongoose.Types.ObjectId(productId),
                         isActive: true,
                     },
                 },
-
-                // 2. Get product images
                 {
                     $lookup: {
                         from: "product_images",
@@ -42,8 +35,6 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                         as: "productImages",
                     },
                 },
-
-                // 3. Get the first image
                 {
                     $addFields: {
                         images: {
@@ -51,36 +42,26 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                         },
                     },
                 },
-
-                // 4. Remove productImages because we only need images
                 {
                     $project: {
                         productImages: 0,
                     },
                 },
-
-                // 5. Check whether this product is in user's wishlist
                 {
                     $lookup: {
                         from: "user_wishlists",
-
                         let: {
                             productId: "$_id",
                             userId: user_id ? new mongoose.Types.ObjectId(user_id) : null,
                         },
-
                         pipeline: [
                             {
                                 $match: {
                                     $expr: {
                                         $and: [
-                                            // Match the user
                                             {
                                                 $eq: ["$userId", "$$userId"],
                                             },
-
-                                            // Check if productId exists
-                                            // inside products[].productId
                                             {
                                                 $gt: [
                                                     {
@@ -89,9 +70,7 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                                                 input: {
                                                                     $ifNull: ["$products", []],
                                                                 },
-
                                                                 as: "item",
-
                                                                 cond: {
                                                                     $eq: ["$$item.productId", "$$productId"],
                                                                 },
@@ -106,12 +85,9 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                 },
                             },
                         ],
-
                         as: "wishlistInfo",
                     },
                 },
-
-                // 6. Convert wishlistInfo into true/false
                 {
                     $addFields: {
                         isInWishlist: {
@@ -124,7 +100,6 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                 0,
                             ],
                         },
-
                         quantity: {
                             $let: {
                                 vars: {
@@ -137,7 +112,6 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                         ],
                                     },
                                 },
-
                                 in: {
                                     $let: {
                                         vars: {
@@ -156,16 +130,15 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                                 ],
                                             },
                                         },
-
-                                        in: "$$wishlistProduct.quantity",
+                                        in: {
+                                            $ifNull: ["$$wishlistProduct.quantity", 0],
+                                        },
                                     },
                                 },
                             },
                         },
                     },
                 },
-
-                // 7. Remove wishlistInfo from response
                 {
                     $project: {
                         wishlistInfo: 0,
@@ -185,6 +158,11 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
 
         const allProducts = await Products.aggregate([
             {
+                $match: {
+                    isActive: true,
+                },
+            },
+            {
                 $lookup: {
                     from: "product_images",
                     localField: "_id",
@@ -192,28 +170,21 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                     as: "productImages",
                 },
             },
-
             {
                 $lookup: {
                     from: "user_wishlists",
-
                     let: {
                         productId: "$_id",
                         userId: user_id ? new mongoose.Types.ObjectId(user_id) : null,
                     },
-
                     pipeline: [
                         {
                             $match: {
                                 $expr: {
                                     $and: [
-                                        // Match the user
                                         {
                                             $eq: ["$userId", "$$userId"],
                                         },
-
-                                        // Check if productId exists
-                                        // inside products[].productId
                                         {
                                             $gt: [
                                                 {
@@ -222,9 +193,7 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                                             input: {
                                                                 $ifNull: ["$products", []],
                                                             },
-
                                                             as: "item",
-
                                                             cond: {
                                                                 $eq: ["$$item.productId", "$$productId"],
                                                             },
@@ -239,14 +208,14 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                             },
                         },
                     ],
-
                     as: "wishlistInfo",
                 },
             },
-
-            // 6. Convert wishlistInfo into true/false
             {
                 $addFields: {
+                    images: {
+                        $arrayElemAt: ["$productImages.images", 0],
+                    },
                     isInWishlist: {
                         $gt: [
                             {
@@ -257,7 +226,6 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                             0,
                         ],
                     },
-
                     quantity: {
                         $let: {
                             vars: {
@@ -270,7 +238,6 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                     ],
                                 },
                             },
-
                             in: {
                                 $let: {
                                     vars: {
@@ -289,35 +256,30 @@ export async function GET(request: Request, context: { params: Promise<{ id?: st
                                             ],
                                         },
                                     },
-
-                                    in: "$$wishlistProduct.quantity",
+                                    in: {
+                                        $ifNull: ["$$wishlistProduct.quantity", 0],
+                                    },
                                 },
                             },
                         },
                     },
                 },
             },
-
-            // 7. Remove wishlistInfo from response
             {
                 $project: {
+                    productImages: 0,
                     wishlistInfo: 0,
                 },
             },
-
-            {
-                $addFields: {
-                    images: {
-                        $arrayElemAt: ["$productImages.images", 0],
-                    },
-                },
-            },
-            { $project: { productImages: 0 } },
         ]);
 
-        return NextResponse.json({ status: 200, data: allProducts });
+        return NextResponse.json({
+            status: 200,
+            data: allProducts,
+        });
     } catch (error) {
         console.error("Database Error:", error);
+
         return NextResponse.json({ status: 500, error: "Internal Server Error" }, { status: 500 });
     }
 }
@@ -336,7 +298,11 @@ export async function POST(request: Request) {
             const userObjectId = new mongoose.Types.ObjectId(userId);
 
             const userData = await Users.aggregate([
-                { $match: { _id: userObjectId } },
+                {
+                    $match: {
+                        _id: userObjectId,
+                    },
+                },
                 {
                     $lookup: {
                         from: "users_multiple_addresses",
@@ -365,7 +331,11 @@ export async function POST(request: Request) {
             const userObjectId = new mongoose.Types.ObjectId(userId);
 
             const cartData = await Users.aggregate([
-                { $match: { _id: userObjectId } },
+                {
+                    $match: {
+                        _id: userObjectId,
+                    },
+                },
                 {
                     $lookup: {
                         from: "user_wishlists",
@@ -413,7 +383,11 @@ export async function POST(request: Request) {
                                     as: "product_images",
                                 },
                             },
-                            { $sort: { createdAt: 1 } },
+                            {
+                                $sort: {
+                                    createdAt: 1,
+                                },
+                            },
                             {
                                 $addFields: {
                                     quantity: {
@@ -439,6 +413,17 @@ export async function POST(request: Request) {
                                             in: "$$wishlistProduct.quantity",
                                         },
                                     },
+                                    images: {
+                                        $arrayElemAt: ["$product_images.images", 0],
+                                    },
+                                    isInWishlist: {
+                                        $literal: true,
+                                    },
+                                },
+                            },
+                            {
+                                $project: {
+                                    product_images: 0,
                                 },
                             },
                         ],
@@ -459,9 +444,11 @@ export async function POST(request: Request) {
             });
         }
 
-        // Default response when no condition matches
         return NextResponse.json(
-            { status: 400, error: "Invalid request type or unauthenticated user" },
+            {
+                status: 400,
+                error: "Invalid request type or unauthenticated user",
+            },
             { status: 400 },
         );
     } catch (error) {

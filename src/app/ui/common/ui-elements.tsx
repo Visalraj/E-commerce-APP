@@ -5,7 +5,7 @@ import { addToCart, removeFromCart } from "@/app/lib/actions-customer";
 import Icon from "@/app/ui/common/svg-tiles";
 import AddressModal from "../customer/components/modals";
 import { useNotification } from "@/app/context/NotificationContext";
-import { Products_schema } from "@/app/lib/definitions";
+import { Products_schema, CartData } from "@/app/lib/definitions";
 
 export default function Notifications({from,onClose}: {from: string; onClose: () => void;}) {
     useEffect(() => {
@@ -171,8 +171,14 @@ export function PriceDisplay({ quantity, currentPrice }: { quantity: number; cur
 
 
 
-export function ProceedToCheckoutButton({  from_page,cartData }: {from_page?: string;cartData:Products_schema }) {
-      const handlePaymentFn = async () => {
+export function ProceedToCheckoutButton({
+    from_page,
+    cartData,
+}: {
+    from_page?: string;
+    cartData: CartData[] | Products_schema[];
+}) {
+    const handlePaymentFn = async () => {
         try {
             const response = await fetch("/api/stripe/create-checkout-session", {
                 method: "POST",
@@ -198,25 +204,34 @@ export function ProceedToCheckoutButton({  from_page,cartData }: {from_page?: st
         }
     };
 
-    return (
-        (from_page === "single-product-buy-page" ? 
-            <>
-                <div className="rounded-[2.5rem] bg-white shadow-sm p-6 flex justify-end mt-14">
-                    <button   type="button" onClick={() => handlePaymentFn()} form="checkoutForm" className="PrimaryBtn px-4 py-2 ">
-                         {<> Pay Now <Icon name="Arrowright" /></> }
-                    </button> 
-                </div>
-            </>
-            :<>
-            
-                <button className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-all duration-300 shadow-sm active:scale-95" onClick={() => handlePaymentFn()}>
-                    Proceed to Checkout <Icon name="Arrowright" />
+    return from_page === "single-product-buy-page" ? (
+        <>
+            <div className="rounded-[2.5rem] bg-white shadow-sm p-6 flex justify-end mt-14">
+                <button
+                    type="button"
+                    onClick={() => handlePaymentFn()}
+                    form="checkoutForm"
+                    className="PrimaryBtn px-4 py-2 "
+                >
+                    {
+                        <>
+                            {" "}
+                            Pay Now <Icon name="Arrowright" />
+                        </>
+                    }
                 </button>
-            
-            </>
-        )
+            </div>
+        </>
+    ) : (
+        <>
+            <button
+                className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-all duration-300 shadow-sm active:scale-95"
+                onClick={() => handlePaymentFn()}
+            >
+                Proceed to Checkout <Icon name="Arrowright" />
+            </button>
+        </>
     );
-    
 }
 
 export function AddToWishlist({ id, isWishlisted }: { id: string; isWishlisted:boolean }) {

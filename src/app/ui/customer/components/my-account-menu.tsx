@@ -1,31 +1,21 @@
-'use client';
+"use client";
 import Dropdown from 'react-bootstrap/Dropdown';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { signOut } from "next-auth/react";
 
 export default function MyAccount() {
-    const router = useRouter();
-    const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
-        e.preventDefault();
-        console.log('Logging out...');
-        try {
-            await fetch('/api/actions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    action: 'logout',
-                }),
-            }).then((res) => {
-                if (res.ok) router.push('/login')
-            })
 
+     const handleLogout = async (e: React.MouseEvent<HTMLButtonElement>) => {
+         e.preventDefault();
 
-        } catch (error) {
-            console.log('Error during logout:', error);
-        }
-    };
+         try {
+             await signOut({
+                 redirectTo: "/login",
+             });
+         } catch (error) {
+             console.error("Error during logout:", error);
+         }
+     };
 
     return (
         <Dropdown className="ml-7">

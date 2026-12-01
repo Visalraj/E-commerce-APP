@@ -1,4 +1,5 @@
-import mongoose, { Schema } from "mongoose";
+import { Schema, models, model } from "mongoose";
+
 const usersSchema = new Schema(
     {
         firstname: { type: String },
@@ -14,13 +15,13 @@ const usersSchema = new Schema(
         phone: { type: String },
         username: { type: String },
         password: { type: String },
-        isActive: { type: Boolean, default: true }
+        isActive: { type: Boolean, default: true },
     },
     {
-        timestamps: true
-    }
+        timestamps: true,
+    },
 );
 
-const Users = mongoose.models.users || mongoose.model("users", usersSchema);
+const Users = models.users || model("users", usersSchema);
 
 export default Users;

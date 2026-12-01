@@ -1,19 +1,29 @@
-import { NextResponse, NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { NextResponse } from "next/server";
+import { auth } from "@/app/auth";
 
-export async function proxy(request: NextRequest) {
-    console.log("Login request comes");
-    const token = await getToken({ req: request, secret: process.env.AUTH_SECRET });
+export const proxy = auth((request) => {
+    const isAuthenticated = !!request.auth?.user;
+
     const pathname = request.nextUrl.pathname;
 
+    const isLoginPage = pathname === "/login";
 
-    const isLoginPage = request.nextUrl.pathname === "/login";
-    const isProtectedPage = [ "/profile/dashboard",  "/profile/orders","/profile/wishlists",].includes(pathname) || pathname.startsWith("/product/buy/");
-    
-    if ((token && isLoginPage) || (!token && isProtectedPage)) {
-        return NextResponse.redirect(new URL(token ? "/profile/dashboard" : "/login", request.url));   
+    const isProtectedPage =
+        ["/profile/dashboard", "/profile/orders", "/profile/wishlists"].includes(pathname) ||
+        pathname.startsWith("/product/buy/");
+
+    // Logged-in user trying to access login
+    if (isAuthenticated && isLoginPage) {
+        return NextResponse.redirect(new URL("/profile/dashboard", request.url));
     }
-}
+
+    // Logged-out user trying to access protected pages
+    if (!isAuthenticated && isProtectedPage) {
+        return NextResponse.redirect(new URL("/login", request.url));
+    }
+
+    return NextResponse.next();
+});
 
 export const config = {
     matcher: ["/login", "/profile/dashboard", "/profile/orders", "/profile/wishlists", "/product/buy/:path*"],

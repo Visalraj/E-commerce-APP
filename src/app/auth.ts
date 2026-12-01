@@ -12,25 +12,27 @@ export type User = NextAuthUser & {
     password: string;
 };
 
-async function getUser(
-    email: string,
-    password: string,
-): Promise<User | undefined> {
+async function getUser(email: string, password: string): Promise<User | undefined> {
     try {
         if (await connectDB()) {
-            const User = await Users.findOne({
+            const user = await Users.findOne({
                 email: await encryptString(email),
                 password: await encryptString(password),
             });
-            return User;
+
+            return user;
         }
     } catch (error) {
         console.log(error);
     }
 }
 
-export const { auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut } = NextAuth({
     ...authConfig,
+
+    session: {
+        strategy: "jwt",
+    },
 
     providers: [
         Credentials({
@@ -45,6 +47,7 @@ export const { auth, signIn, signOut } = NextAuth({
                 if (!parsedCredentials.success) return null;
 
                 const { email, password } = parsedCredentials.data;
+
                 const user = await getUser(email, password);
 
                 if (!user) return null;
@@ -63,6 +66,7 @@ export const { auth, signIn, signOut } = NextAuth({
             if (user) {
                 token.id = user.id;
             }
+
             return token;
         },
 
@@ -70,6 +74,7 @@ export const { auth, signIn, signOut } = NextAuth({
             if (session.user) {
                 session.user.id = token.id as string;
             }
+
             return session;
         },
     },
