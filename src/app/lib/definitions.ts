@@ -80,3 +80,14 @@ export interface WishlistItem {
 }
 
 export type WishlistResponse = WishlistItem[];
+
+export interface OrderItem {
+    _id: string;
+    productImage: string[];
+    productName: string;
+    productDescription: string;
+    amountPaid: number;
+    orderStatus: string;
+    quantity: number;
+    productPrice: number;
+}
