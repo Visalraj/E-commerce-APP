@@ -1,13 +1,11 @@
 import Icon from "@/app/ui/common/svg-tiles";
 import Popper from "@/app/ui/customer/components/popper";
-import Navbar from "@/app/ui/Home/navbar";
 
 export default async function ThanksPage({ params }: { params: Promise<{ id: string }> }) {
     const {id} = await params;
     return (
         <>
             <Popper />
-            <Navbar />
             <div className="flex flex-col bg-red-50 px-8 py-24">
                 <div className="inner-section ml-4">
                     <h1 className="text-3xl font-bold mb-4">Thank You!</h1>

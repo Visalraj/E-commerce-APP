@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import { Suspense } from "react";
 import Image from "next/image";
 import Skeleton from "@/app/ui/common/loading-skeleton";
-import Navbar from "@/app/ui/Home/navbar";
 import { isLoggedIn } from "@/app/Helpers/function";
 import ProductActions from "@/app/ui/customer/components/product-action";
 import CartWrapper from "@/app/cart/CartWrapper";
@@ -18,7 +17,6 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     //const productUserId = id+'____'+user?.id;
     return (
         <div className="min-h-screen bg-[#FDFDFD]">
-            <Navbar />
             <Suspense fallback={<Skeleton />}>
                 <ProductDetails id={id} />
             </Suspense>

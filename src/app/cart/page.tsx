@@ -1,4 +1,3 @@
-import Navbar from "@/app/ui/Home/navbar";
 import {  isLoggedIn,trimCharacters } from "../Helpers/function";
 import { Suspense } from "react";
 import Skeleton from "../ui/common/loading-skeleton";
@@ -14,7 +13,6 @@ export default async function CartPage() {
     const user = await isLoggedIn();
     return (
         <div className="min-h-screen bg-[#FDFDFD]">
-            <Navbar />
             <Suspense fallback={<Skeleton />}>
                 <CartDetails id={user?.id} />
             </Suspense>

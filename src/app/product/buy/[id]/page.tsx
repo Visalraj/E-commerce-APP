@@ -1,6 +1,5 @@
 'use server';
 import { Suspense } from "react";
-import Navbar from "@/app/ui/Home/navbar";
 import Skeleton from "@/app/ui/common/loading-skeleton";
 import {ProductBuyPage} from "@/app/ui/customer/components/product-buy-page";
 import Image from "next/image";
@@ -14,7 +13,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     const productUserId = id.split("____")[0];
        return (
         <div className="min-h-screen bg-[#FDFDFD]">
-            <Navbar />
             <Suspense fallback={<Skeleton />}>
                 <ProductDetails id={productUserId}  quantity={quantity} />
             </Suspense>
