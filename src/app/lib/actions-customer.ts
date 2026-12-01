@@ -447,3 +447,68 @@ export async function getOrders(){
     }
 
 }
+
+export default async function getOrderDetails(orderId: string) {
+    try {
+        if (await connectDB()) {
+            const orderDetails = await Transactions.aggregate([
+                {
+                    $match: {
+                        order: new mongoose.Types.ObjectId(orderId),
+                    },
+                },
+                {
+                    $lookup: {
+                        from: "orders",
+                        localField: "order",
+                        foreignField: "_id",
+                        as: "order",
+                    },
+                },
+                {
+                    $unwind: "$order",
+                },
+                {
+                    $unwind: "$order.items",
+                },
+                {
+                    $lookup: {
+                        from: "products",
+                        localField: "order.items.product",
+                        foreignField: "_id",
+                        as: "product",
+                    },
+                },
+                {
+                    $unwind: "$product",
+                },
+                {
+                    $lookup: {
+                        from: "product_images",
+                        localField: "product._id",
+                        foreignField: "product_id",
+                        as: "productImages",
+                    },
+                },
+                {
+                    $project: {
+                        _id: 0,
+                        productId: "$product._id",
+                        productImage: {
+                            $arrayElemAt: ["$productImages.images", 0],
+                        },
+                        productName: "$product.product_name",
+                        productDescription: "$product.product_desc",
+                        amountPaid: "$amount",
+                        orderStatus: "$order.orderStatus",
+                        quantity: "$order.items.quantity",
+                        productPrice: "$product.product_price",
+                    },
+                },
+            ]);
+            return orderDetails;
+        }
+    } catch (err) {
+        console.log(err);
+    }
+}
