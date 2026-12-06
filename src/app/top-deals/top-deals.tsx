@@ -8,7 +8,7 @@ import { headers } from "next/headers";
 
 export default async function TopDeals() {
     const requestHeaders = await headers();
-    const res = await fetch("http://localhost:3000/api/top-deals", {
+    const res = await fetch(`${process.env.API_URL}top-deals`, {
         // next: { revalidate: 60 },
         method: "GET",
         headers: {
